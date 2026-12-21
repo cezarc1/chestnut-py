@@ -2,13 +2,11 @@
 
 **Give your Mac a desktop GPU.** Plug an AMD or NVIDIA GPU into an M-series Mac over USB with [a Chestnut](https://comma.ai/shop/chestnut), and use it to directly write and launch your own CUDA or HIP megakernels, drive PyTorch or query the card's telemetry.
 
-You can also have your agent write and compile your own CUDA or HIP megakernels, your own custom inference engine, and launch them directly on the GPU.
-
 ## Requirements
 
-- An M-series Mac with a USB 3 / Thunderbolt port
+- An M-series (Apple Silicon) Mac with a USB 3 / Thunderbolt port
 - [A Chestnut](https://comma.ai/shop/chestnut)
-- A supported GPU (AMD RDNA3+ or NVIDIA Ampere+). Tested on an AMD Radeon RX 9060 and an NVIDIA RTX 4090. The cards that boot today are AMD `gfx1200` (Radeon RX 9060 / RX 9060 XT) and the NVIDIA RTX 40 series. Other RDNA3+ cards and the RTX 30 and 50 series should be recognized but not tested; pull requests that confirm/add support are welcome.
+- A supported GPU (AMD RDNA3+ or NVIDIA Ampere+). Tested on an AMD Radeon RX 9060 and an NVIDIA RTX 4090. The cards that boot today are AMD `gfx1200` (Radeon RX 9060 / RX 9060 XT) and the NVIDIA RTX 40 series (tested on aRX 9060 the chestnut shipped with and a Nvidia 4090). Other RDNA3+ cards and the RTX 30 and 50 series should be recognized but have not been tested; pull requests that confirm/add support are welcome!
 
 ```python
 import torch
