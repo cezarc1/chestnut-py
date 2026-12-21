@@ -1,0 +1,26 @@
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  N/A                            N/A |                N/A N/A |                  N/A |
+| N/A   N/A    N/A            N/A /   N/A |        N/A /       N/A |     N/A   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
++-----------------------------------------------------------------------------------------+
+| Dock:                                                                                   |
+|  USB SuperSpeedPlus 10/20 Gbps    Slot empty    Link errors: none                       |
+|  Error: The dock's slot link is up, but no device function answers behind it            |
+|  Fix: Reseat the card; if it persists, power-cycle the dock.                            |
+|  Note: GPU metrics were not decoded: no card answers                                    |
+|  Source: read directly; no other process holds the device                               |
++-----------------------------------------------------------------------------------------+

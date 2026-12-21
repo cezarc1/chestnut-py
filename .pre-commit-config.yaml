@@ -1,0 +1,35 @@
+exclude: ^(artifacts/|examples/nanogpt/(model\.py|train\.py|configurator\.py|config/))
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-toml
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+      - id: trailing-whitespace
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff lint check
+        entry: uv run --locked ruff check
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format check
+        entry: uv run --locked ruff format --check
+        language: system
+        types: [python]
+      - id: ty
+        name: ty type check
+        entry: uv run --locked ty check --error all --error-on-warning
+        language: system
+        pass_filenames: false
+      - id: uv-lock-check
+        name: uv lockfile check
+        entry: uv lock --check
+        language: system
+        pass_filenames: false

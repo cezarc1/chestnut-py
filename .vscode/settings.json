@@ -1,0 +1,24 @@
+{
+  "python-envs.defaultEnvManager": "ms-python.python:venv",
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+
+  "python.languageServer": "None",
+  "python.analysis.typeCheckingMode": "off",
+  "cursorpyright.analysis.typeCheckingMode": "off",
+  "cursorpyright.analysis.diagnosticMode": "openFilesOnly",
+
+  "ty.path": ["${workspaceFolder}/.venv/bin/ty"],
+  "ty.disableLanguageServices": false,
+  "ruff.path": ["${workspaceFolder}/.venv/bin/ruff"],
+  "ruff.enable": true,
+  "ruff.lint.enable": true,
+
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
+    }
+  }
+}

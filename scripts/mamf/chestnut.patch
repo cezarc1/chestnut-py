@@ -1,0 +1,76 @@
+--- a/compute/accelerator/benchmarks/mamf-finder.py
++++ b/scripts/mamf/mamf-finder.py
+@@ -493,7 +493,37 @@
+ 
+     def synchronize(self):
+         torch.mps.synchronize()
++
++class ChestnutEvent(MPSEvent):
++    """Host-clock event, as on MPS: chestnut events carry no device timestamps."""
++    def record(self):
++        torch.chestnut.synchronize()
++        self._timestamp = time.perf_counter()
++
++class ChestnutArch(Arch):
++    """ A desktop GPU in a Chestnut USB dock, driven from user space by chestnut-py """
++    def __init__(self):
++        self.arch = "chestnut"
++
++    @property
++    def device(self):
++        return torch.device('chestnut')
+ 
++    @property
++    def device_info(self):
++        return f"{torch.chestnut.get_device_name()} over Chestnut USB"
++
++    @property
++    def compute_info(self):
++        from importlib.metadata import version as package_version
++        return f"chestnut_py={package_version('chestnut-py')}"
++
++    def event(self, enable_timing=True):
++        return ChestnutEvent()
++
++    def synchronize(self):
++        torch.chestnut.synchronize()
++
+ def get_accelerator_arch():
+     """
+     returns: an Arch subclass instance for the active accelerator
+@@ -509,10 +539,14 @@
+     if torch.xpu.is_available():
+         return XPUArch()
+ 
++    # before mps, which is always there on a Mac
++    if hasattr(torch, "chestnut") and torch.chestnut.is_available():
++        return ChestnutArch()
++
+     if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+         return MPSArch()
+ 
+-    raise ValueError("Currently only cuda, rocm, hpu, xpu and mps are supported")
++    raise ValueError("Currently only cuda, rocm, hpu, xpu, chestnut and mps are supported")
+ 
+ arch = get_accelerator_arch()
+ 
+@@ -662,10 +696,15 @@
+         def op():
+             torch._scaled_mm(A, B, scale, scale, out=C)
+     else:
+-        A = torch.randn(m, k, dtype=out_dtype, device=device).contiguous()
+-        B = torch.randn(n, k, dtype=out_dtype, device=device).contiguous().t()
+-        def op():
+-            torch.mm(A, B, out=C)
++        # randn in float32, then cast, as C_rand below: chestnut's randn is float32-only
++        A = torch.randn(m, k, device=device).to(dtype=out_dtype).contiguous()
++        B = torch.randn(n, k, device=device).to(dtype=out_dtype).contiguous().t()
++        if arch.name == "chestnut":
++            def op():  # chestnut has no aten::mm.out kernel yet: the product goes to a fresh tensor
++                torch.mm(A, B)
++        else:
++            def op():
++                torch.mm(A, B, out=C)
+     C = torch.empty(m, n, dtype=out_dtype, device=device).contiguous()
+     C_rand = torch.randn(m, n, device=device).to(dtype=out_dtype).contiguous()
+     return op, l2_cache, C, C_rand, 2 * m * n * k

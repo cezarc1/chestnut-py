@@ -1,0 +1,29 @@
+[project]
+name = "chestnut-pci"
+version = "0.1.0.dev0"
+description = "Zero-dependency USB 3 / ASM2464PD PCIe configuration and BAR MMIO transport for Chestnut eGPUs"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+authors = [{ name = "chestnut-py contributors" }]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: System :: Hardware :: Universal Serial Bus (USB)",
+]
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+chestnut_pci = ["py.typed"]

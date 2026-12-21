@@ -1,0 +1,132 @@
+[project]
+name = "chestnut-py"
+version = "0.1.0.dev0"
+description = "Native PyTorch compute on macOS eGPUs, without TinyGrad"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "MIT"
+authors = [{ name = "chestnut-py contributors" }]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "chestnut-runtime==0.1.0.dev0",
+    "ninja>=1.11",
+    "setuptools>=77.0.3",
+    "torch>=2.15,<2.16",
+]
+
+[project.entry-points."chestnut.doctor"]
+pytorch = "chestnut_py._cli:pytorch_doctor_hooks"
+
+[project.entry-points."torch.backends"]
+chestnut = "chestnut_py._autoload:autoload"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+chestnut_py = ["py.typed", "native/*.cpp", "native/*.hpp"]
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+chestnut-pci = { workspace = true }
+chestnut-runtime = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "hypothesis>=6,<7",
+  "numpy>=2.4.6",
+  "pre-commit>=4.7.0",
+  "pytest>=8,<10",
+  "pytest-xdist>=3,<4",
+  "ruff",
+  "torch==2.15.0",
+  "torchvision==0.29.2",
+  "ty>=0.0.93",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-config --strict-markers"
+filterwarnings = ["error"]
+markers = [
+  "hardware: requires exclusive access to a Chestnut eGPU",
+  "slow: takes minutes; deselect with -m 'not slow'",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+force-exclude = true
+extend-exclude = [
+  # Vendored unmodified from karpathy/nanoGPT; kept byte-identical to upstream.
+  "examples/nanogpt/model.py",
+  "examples/nanogpt/train.py",
+  "examples/nanogpt/configurator.py",
+  "examples/nanogpt/config",
+  # Vendored from stas00/ml-engineering with scripts/mamf/chestnut.patch applied.
+  "scripts/mamf/mamf-finder.py",
+  # TinyGrad's NVIDIA driver, copied by scripts/vendor_tinygrad.py; changes only via tinygrad.patch.
+  "packages/chestnut-runtime/src/chestnut_runtime/_vendor",
+]
+src = ["src", "packages/chestnut-pci/src", "packages/chestnut-runtime/src", "tests"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "COM812",
+  "CPY001",
+  "D100",
+  "D101",
+  "D102",
+  "D103",
+  "D104",
+  "D105",
+  "D106",
+  "D107",
+  "D203",
+  "D213",
+  "ISC001",
+  "PLR0911",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"packages/chestnut-runtime/src/chestnut_runtime/_*.py" = ["FBT001", "FBT002"]
+"src/chestnut_py/_*.py" = ["FBT001", "FBT002"]
+"tests/**/*.py" = ["FBT001", "FBT002", "FBT003", "PLR2004", "S101", "SLF001"]
+"benchmarks/*.py" = ["INP001", "T201"]
+"examples/**/*.py" = ["INP001", "T201"]
+"scripts/*.py" = ["INP001"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+tinygrad = { msg = "Chestnut runtime and PyTorch packages must remain independent of TinyGrad" }
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.ty.environment]
+root = [".", "src", "packages/chestnut-pci/src", "packages/chestnut-runtime/src"]
+
+[tool.ty.src]
+exclude = [
+  "examples/nanogpt/model.py",
+  "examples/nanogpt/train.py",
+  "examples/nanogpt/configurator.py",
+  "examples/nanogpt/config",
+  "scripts/mamf/mamf-finder.py",
+  # TinyGrad's NVIDIA driver, copied by scripts/vendor_tinygrad.py; changes only via tinygrad.patch.
+  "packages/chestnut-runtime/src/chestnut_runtime/_vendor",
+]

@@ -1,0 +1,181 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HYPOTHESIS_PROFILE: ci
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: 0.13.6
+          enable-cache: true
+      - run: uv lock --check
+      - run: uv sync --locked
+      - run: uv run ruff check --output-format=github .
+      - run: uv run ruff format --check .
+      - run: uv run ty check --error all --error-on-warning
+      - run: uv run pytest -n auto -m 'not hardware'
+      - run: uv pip check
+      - run: uv build --all-packages --clear
+
+  hip-kernel-lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install ROCm COMGR and gfx1200 device libraries
+        run: |
+          sudo mkdir -p --mode=0755 /etc/apt/keyrings
+          curl -fsSL https://repo.radeon.com/rocm/rocm.gpg.key | gpg --dearmor | sudo tee /etc/apt/keyrings/rocm.gpg > /dev/null
+          echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/6.4 noble main" | sudo tee /etc/apt/sources.list.d/rocm.list > /dev/null
+          printf 'Package: *\nPin: release o=repo.radeon.com\nPin-Priority: 600\n' | sudo tee /etc/apt/preferences.d/rocm-pin-600 > /dev/null
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends comgr rocm-device-libs
+          rocm_dir="$(ls -d /opt/rocm /opt/rocm-* 2>/dev/null | head -n 1)"
+          test -n "$rocm_dir"
+          echo "ROCM_PATH=$rocm_dir" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: 0.13.6
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Verify COMGR loads and compiles gfx1200 without skipping
+        run: |
+          uv run --no-sync python -c '
+          from chestnut_runtime.amd_compiler import comgr_version
+          from chestnut_runtime.amd_kernel_lint import lint_hip_kernel
+          version = comgr_version()
+          assert version[0] >= 2, f"unexpected COMGR version: {version}"
+          report = lint_hip_kernel("extern \"C\" __attribute__((global)) void nop(unsigned int x) { (void)x; }")
+          assert report.arch == "gfx1200"
+          '
+      - name: Compile and lint all HIP kernels for gfx1200
+        run: |
+          uv run --no-sync pytest \
+            tests/unit/runtime/test_amd_kernel_compile.py \
+            tests/unit/runtime/test_amd_kernel_lint.py \
+            tests/unit/runtime/test_amd_compiler.py \
+            tests/unit/runtime/test_amd_custom_launch.py \
+            --junitxml="$RUNNER_TEMP/hip-kernel-lint.xml"
+          uv run --no-sync python -c '
+          import os
+          import xml.etree.ElementTree as ET
+          root = ET.parse(os.environ["RUNNER_TEMP"] + "/hip-kernel-lint.xml").getroot()
+          suites = [root] if root.tag == "testsuite" else list(root.findall("testsuite"))
+          skipped = sum(int(s.attrib.get("skipped", "0")) for s in suites)
+          tests = sum(int(s.attrib.get("tests", "0")) for s in suites)
+          assert tests > 0 and skipped == 0, f"expected 0 skipped COMGR tests, got {skipped}/{tests}"
+          '
+
+  pytorch-compatibility:
+    runs-on: macos-14
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { python-version: "3.11", torch: "2.15.0", torchvision: "0.29.2" }
+          - { python-version: "3.12", torch: "2.15.0", torchvision: "0.29.2" }
+          - { python-version: "3.13", torch: "2.15.0", torchvision: "0.29.2" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: 0.13.6
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+      - run: uv sync --locked --python '${{ matrix.python-version }}'
+      - name: Install matching PyTorch and torchvision
+        run: >-
+          uv pip install --python .venv/bin/python
+          'torch==${{ matrix.torch }}' 'torchvision==${{ matrix.torchvision }}'
+      - run: uv build --all-packages --clear
+      - name: Test fresh wheel with minimal PATH and fake context
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          smoke="$RUNNER_TEMP/chestnut-wheel-${{ matrix.python-version }}-${{ matrix.torch }}"
+          mkdir -p "$smoke"
+          uv venv --python '${{ matrix.python-version }}' "$smoke/venv"
+          uv pip install --python "$smoke/venv/bin/python" \
+            --find-links "$GITHUB_WORKSPACE/dist" \
+            'torch==${{ matrix.torch }}' 'torchvision==${{ matrix.torchvision }}' \
+            "$GITHUB_WORKSPACE"/dist/chestnut_pci-*.whl \
+            "$GITHUB_WORKSPACE"/dist/chestnut_runtime-*.whl \
+            "$GITHUB_WORKSPACE"/dist/chestnut_py-*.whl
+          cp "$GITHUB_WORKSPACE/tests/packaging/fresh_wheel_smoke.py" "$smoke/smoke.py"
+          cd "$smoke"
+          env -i HOME="$HOME" PATH=/usr/bin:/bin \
+            TORCH_EXTENSIONS_DIR="$smoke/torch-extensions" \
+            "$smoke/venv/bin/python" -I "$smoke/smoke.py"
+      - name: Test fresh sdist with minimal PATH and fake context
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          smoke="$RUNNER_TEMP/chestnut-sdist-${{ matrix.python-version }}-${{ matrix.torch }}"
+          mkdir -p "$smoke"
+          uv venv --python '${{ matrix.python-version }}' "$smoke/venv"
+          uv pip install --python "$smoke/venv/bin/python" \
+            --find-links "$GITHUB_WORKSPACE/dist" \
+            'torch==${{ matrix.torch }}' 'torchvision==${{ matrix.torchvision }}' \
+            "$GITHUB_WORKSPACE"/dist/chestnut_pci-*.tar.gz \
+            "$GITHUB_WORKSPACE"/dist/chestnut_runtime-*.tar.gz \
+            "$GITHUB_WORKSPACE"/dist/chestnut_py-*.tar.gz
+          cp "$GITHUB_WORKSPACE/tests/packaging/fresh_wheel_smoke.py" "$smoke/smoke.py"
+          cd "$smoke"
+          env -i HOME="$HOME" PATH=/usr/bin:/bin \
+            TORCH_EXTENSIONS_DIR="$smoke/torch-extensions" \
+            "$smoke/venv/bin/python" -I "$smoke/smoke.py"
+      - name: Test zero-PyTorch isolated runtime and PCI wheels and sdists
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          smoke_whl="$RUNNER_TEMP/chestnut-zero-torch-wheel-${{ matrix.python-version }}"
+          mkdir -p "$smoke_whl"
+          uv venv --python '${{ matrix.python-version }}' "$smoke_whl/venv"
+          uv pip install --python "$smoke_whl/venv/bin/python" \
+            --no-index --find-links "$GITHUB_WORKSPACE/dist" \
+            "$GITHUB_WORKSPACE"/dist/chestnut_pci-*.whl \
+            "$GITHUB_WORKSPACE"/dist/chestnut_runtime-*.whl
+          cp "$GITHUB_WORKSPACE/tests/packaging/zero_pytorch_wheel_smoke.py" "$smoke_whl/smoke.py"
+          (
+            cd "$smoke_whl"
+            env -i HOME="$HOME" PATH=/usr/bin:/bin \
+              "$smoke_whl/venv/bin/python" -I "$smoke_whl/smoke.py"
+          )
+
+          smoke_sdist="$RUNNER_TEMP/chestnut-zero-torch-sdist-${{ matrix.python-version }}"
+          mkdir -p "$smoke_sdist"
+          uv venv --python '${{ matrix.python-version }}' "$smoke_sdist/venv"
+          uv pip install --python "$smoke_sdist/venv/bin/python" \
+            --find-links "$GITHUB_WORKSPACE/dist" \
+            "$GITHUB_WORKSPACE"/dist/chestnut_pci-*.tar.gz \
+            "$GITHUB_WORKSPACE"/dist/chestnut_runtime-*.tar.gz
+          cp "$GITHUB_WORKSPACE/tests/packaging/zero_pytorch_wheel_smoke.py" "$smoke_sdist/smoke.py"
+          (
+            cd "$smoke_sdist"
+            env -i HOME="$HOME" PATH=/usr/bin:/bin \
+              "$smoke_sdist/venv/bin/python" -I "$smoke_sdist/smoke.py"
+          )
+      - run: uv run --no-sync pytest -n auto -m 'not hardware'
+      - run: uv pip check

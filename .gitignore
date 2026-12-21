@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+
+# Native builds
+build/
+dist/
+cmake-build-*/
+CMakeUserPresets.json
+
+# macOS
+.DS_Store
+
+# Local tooling
+.claude/
+.hypothesis/
+.opencode/
+.remember/
+.superpowers/
+
+# Run output and research notes stay local. Evidence a tracked doc cites is added with `git add -f`.
+artifacts/
+
+# Docs: the pages and diagrams the README links, and the two guides AGENTS.md requires, are
+# published. The rest stay local.
+docs/*
+!docs/architecture.md
+!docs/coding-guidelines.md
+!docs/compatibility.md
+!docs/installation.md
+!docs/testing.md
+!docs/troubleshooting.md
+!docs/assets/

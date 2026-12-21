@@ -1,0 +1,26 @@
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  AMD Radeon RX 9060             N/A |   00000000:04:00.0 N/A |                  N/A |
+|  0%   40C    N/A             7W /  132W |    1536MiB /  16384MiB |      2%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A           51234      C   python train.py --steps 9000           1536MiB |
++-----------------------------------------------------------------------------------------+
+
++-----------------------------------------------------------------------------------------+
+| Dock:                                                                                   |
+|  USB SuperSpeedPlus 10/20 Gbps    Slot Gen3 x2 of Gen3 x4    Link errors: none          |
+|  Note: Slot link trained at Gen3 x2 of a possible Gen3 x4; at 15.8 Gbps it is faster    |
+|    than the USB link if that runs at 9.7 Gbps and slower if it runs at 19.4 Gbps, and   |
+|    this host does not report which                                                      |
+|  Source: process 51234, 0.2 s ago                                                       |
++-----------------------------------------------------------------------------------------+

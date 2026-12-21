@@ -1,0 +1,47 @@
+[project]
+name = "chestnut-runtime"
+version = "0.1.0.dev0"
+description = "Zero-PyTorch bare-metal AMD gfx1200 compute runtime for Chestnut eGPUs"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+authors = [{ name = "chestnut-py contributors" }]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "chestnut-pci==0.1.0.dev0",
+]
+
+[project.scripts]
+chestnut-doctor = "chestnut_runtime._cli:main"
+chestnut-smi = "chestnut_runtime.smi:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# The TinyGrad copy is not a package of ours (no `_vendor/__init__.py`); `nv_tinygrad.load` puts
+# `_vendor` on `sys.path`, so the files ship as data.
+chestnut_runtime = [
+  "py.typed",
+  "kernels/*.hip.h",
+  "kernels/nv/*.cu",
+  "kernels/nv/*.cuh",
+  "_vendor/TINYGRAD_LICENSE",
+  "_vendor/tinygrad.manifest",
+  "_vendor/tinygrad.patch",
+  "_vendor/tinygrad.keep",
+  "_vendor/tinygrad/**/*.py",
+]

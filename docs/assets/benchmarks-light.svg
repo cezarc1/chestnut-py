@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 296" width="880" height="296" role="img" aria-label="chestnut-py on a Radeon RX 9060 next to the same Mac's own GPU">
+  <rect x="0" y="0" width="880" height="296" rx="10" fill="#ffffff"/>
+  <text x="18" y="25" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="13" font-weight="700" fill="#0f172a">Radeon RX 9060 in a Chestnut over USB 3, next to the same Mac's own GPU</text>
+  <rect x="584" y="15" width="10" height="10" rx="2" fill="#059669"/>
+  <text x="599" y="24" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="11.5" font-weight="600" fill="#0f172a">chestnut-py</text>
+  <rect x="712" y="15" width="10" height="10" rx="2" fill="#94a3b8"/>
+  <text x="727" y="24" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="11.5" font-weight="400" fill="#475569">Mac GPU, PyTorch MPS</text>
+  <rect x="16" y="40" width="418" height="124" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.15"/>
+  <text x="29" y="61" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="12" font-weight="700" fill="#0f172a">Speech to text · 8 minutes of audio</text>
+  <text x="421" y="61" text-anchor="end" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="10" font-weight="400" fill="#64748b">lower = faster</text>
+  <text x="29" y="83" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="11" font-weight="600" fill="#0f172a">chestnut, 16 streams</text>
+  <rect x="179" y="74" width="33.3017" height="11" rx="3" fill="#059669"/>
+  <text x="219.302" y="83" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="10.5" font-weight="600" fill="#0f172a">15.7 s  (1.6× as fast as Mac)</text>
+  <text x="29" y="105" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="11" font-weight="500" fill="#475569">Mac GPU, batches of 16</text>
+  <rect x="179" y="96" width="54.7292" height="11" rx="3" fill="#94a3b8"/>
+  <text x="240.729" y="105" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="10.5" font-weight="500" fill="#475569">25.8 s</text>
+  <text x="29" y="127" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="11" font-weight="600" fill="#0f172a">chestnut, 1 stream</text>
+  <rect x="179" y="118" width="80.9859" height="11" rx="3" fill="#059669"/>
+  <text x="266.986" y="127" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="10.5" font-weight="600" fill="#0f172a">38.2 s</text>
+  <text x="29" y="149" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="11" font-weight="500" fill="#475569">Mac GPU, one at a time</text>
+  <rect x="179" y="140" width="118" height="11" rx="3" fill="#94a3b8"/>
+  <text x="304" y="149" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="10.5" font-weight="500" fill="#475569">55.6 s</text>
+  <rect x="446" y="40" width="418" height="124" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.15"/>
+  <text x="459" y="61" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="12" font-weight="700" fill="#0f172a">nanoGPT training step · BF16, 10.7M</text>
+  <text x="851" y="61" text-anchor="end" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="10" font-weight="400" fill="#64748b">lower = faster</text>
+  <text x="459" y="83" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="11" font-weight="600" fill="#0f172a">chestnut, replayed*</text>
+  <rect x="609" y="74" width="55.1248" height="11" rx="3" fill="#059669"/>
+  <text x="671.125" y="83" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="10.5" font-weight="600" fill="#0f172a">385 ms  (2.1× as fast as Mac)</text>
+  <text x="459" y="105" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="11" font-weight="600" fill="#0f172a">chestnut, train.py as is</text>
+  <rect x="609" y="96" width="112.719" height="11" rx="3" fill="#059669"/>
+  <text x="728.719" y="105" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="10.5" font-weight="600" fill="#0f172a">787 ms</text>
+  <text x="459" y="127" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="11" font-weight="500" fill="#475569">Mac GPU, train.py as is</text>
+  <rect x="609" y="118" width="118" height="11" rx="3" fill="#94a3b8"/>
+  <text x="734" y="127" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="10.5" font-weight="500" fill="#475569">824 ms</text>
+  <rect x="16" y="176" width="418" height="80" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.15"/>
+  <text x="29" y="197" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="12" font-weight="700" fill="#0f172a">Record a step once, replay it · small transformer</text>
+  <text x="421" y="197" text-anchor="end" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="10" font-weight="400" fill="#64748b">lower = faster</text>
+  <text x="29" y="219" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="11" font-weight="600" fill="#0f172a">chestnut, replayed</text>
+  <rect x="179" y="210" width="3.16042" height="11" rx="3" fill="#059669"/>
+  <text x="189.16" y="219" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="10.5" font-weight="600" fill="#0f172a">2.78 ms  (37× as fast)</text>
+  <text x="29" y="241" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="11" font-weight="600" fill="#0f172a">chestnut, eager</text>
+  <rect x="179" y="232" width="118" height="11" rx="3" fill="#059669"/>
+  <text x="304" y="241" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="10.5" font-weight="600" fill="#0f172a">103.6 ms</text>
+  <rect x="446" y="176" width="418" height="80" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.15"/>
+  <text x="459" y="197" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="12" font-weight="700" fill="#0f172a">How much of the card's rated peak we reach</text>
+  <text x="851" y="197" text-anchor="end" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="10" font-weight="400" fill="#64748b">AMD's published peaks</text>
+  <text x="459" y="219" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="11" font-weight="600" fill="#0f172a">FP16 matrix product</text>
+  <rect x="609" y="210" width="118" height="11" rx="3" fill="#e2e8f0"/>
+  <rect x="609" y="210" width="49.6349" height="11" rx="3" fill="#059669"/>
+  <text x="734" y="219" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="10.5" font-weight="600" fill="#0f172a">36.2 of 86 TFLOPS</text>
+  <text x="459" y="241" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="11" font-weight="600" fill="#0f172a">Reading model weights</text>
+  <rect x="609" y="232" width="118" height="11" rx="3" fill="#e2e8f0"/>
+  <rect x="609" y="232" width="84.1495" height="11" rx="3" fill="#059669"/>
+  <text x="734" y="241" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="10.5" font-weight="600" fill="#0f172a">205 of 288 GB/s</text>
+  <text x="18" y="273" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="10.5" font-weight="400" fill="#64748b">One run each, on one RX 9060 and one M1 Pro; the Mac runs the unmodified model. Every figure is a record under artifacts/.</text>
+  <text x="18" y="287" font-family='-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif' font-size="10.5" font-weight="400" fill="#64748b">* The replayed nanoGPT step has dropout off, because dropout refuses capture; the two train.py rows have dropout 0.2.</text>
+</svg>
